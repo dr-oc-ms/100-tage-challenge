@@ -259,6 +259,24 @@ function render() {
   if (syncText) $("#sync").textContent = syncText;
 }
 
+/* ---------- Zurücksetzen ---------- */
+function openReset() {
+  $("#reset-step1").hidden = false;
+  $("#reset-step2").hidden = true;
+  $("#reset-word").value = "";
+  $("#reset-go").disabled = true;
+  $("#reset").hidden = false;
+  $("#reset-next").focus();
+}
+function closeReset() { $("#reset").hidden = true; }
+const resetWordOk = () => /^(l(ö|oe)schen)$/i.test($("#reset-word").value.trim());
+function doReset() {
+  if (!resetWordOk()) return;
+  state = { done: {}, jk: {}, ex: "B", updatedAt: Date.now() };
+  closeReset();
+  changed();
+}
+
 /* ---------- Dialog ---------- */
 function askJoker() {
   const o = $("#confirm");
@@ -280,8 +298,18 @@ function bindMain() {
   $("#confirm-no").addEventListener("click", () => ($("#confirm").hidden = true));
   $("#confirm-yes").addEventListener("click", () => { $("#confirm").hidden = true; useJoker(); });
   $("#confirm").addEventListener("click", (e) => { if (e.target.id === "confirm") $("#confirm").hidden = true; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#confirm").hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("#confirm").hidden = true; closeReset(); } });
   $("#logout").addEventListener("click", logout);
+  $("#reset-open").addEventListener("click", openReset);
+  $("#reset-cancel1").addEventListener("click", closeReset);
+  $("#reset-cancel2").addEventListener("click", closeReset);
+  $("#reset-next").addEventListener("click", () => {
+    $("#reset-step1").hidden = true; $("#reset-step2").hidden = false; $("#reset-word").focus();
+  });
+  $("#reset-word").addEventListener("input", () => { $("#reset-go").disabled = !resetWordOk(); });
+  $("#reset-word").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doReset(); } });
+  $("#reset-go").addEventListener("click", doReset);
+  $("#reset").addEventListener("click", (e) => { if (e.target.id === "reset") closeReset(); });
   window.addEventListener("online", () => { if (dirty) pushRemote(); });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && user) { render(); if (!DEMO) { dirty ? pushRemote() : pullRemote(); } }

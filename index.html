@@ -116,11 +116,34 @@
   <div class="foot">
     <span class="sync" id="sync"></span>
     <button id="logout" class="link" type="button">Abmelden</button>
+    <button id="reset-open" class="link" type="button">Alles zurücksetzen</button>
     <span class="sync" id="who"></span>
   </div>
 </main>
 
 <!-- Bestätigung Joker -->
+<div id="reset" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div id="reset-step1" class="step">
+      <h2 id="reset-title">Alles zurücksetzen?</h2>
+      <p>Alle abgehakten Tage, deine Joker und die Übungswahl werden gelöscht, auch in der Cloud und auf allen Geräten. Die Challenge beginnt wieder bei null. Das kann nicht rückgängig gemacht werden.</p>
+      <div class="btns">
+        <button id="reset-cancel1" class="btn-soft" type="button">Abbrechen</button>
+        <button id="reset-next" class="go warn" type="button">Weiter</button>
+      </div>
+    </div>
+    <div id="reset-step2" class="step" hidden>
+      <h2>Wirklich löschen?</h2>
+      <p>Zur Sicherheit: Tippe das Wort <strong>LÖSCHEN</strong> ein, dann wird der Button aktiv.</p>
+      <div class="field"><input id="reset-word" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Zur Bestätigung LÖSCHEN eintippen"></div>
+      <div class="btns">
+        <button id="reset-cancel2" class="btn-soft" type="button">Abbrechen</button>
+        <button id="reset-go" class="go warn" type="button" disabled>Löschen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="confirm" class="overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
     <h2 id="confirm-title">Joker heute einsetzen?</h2>
