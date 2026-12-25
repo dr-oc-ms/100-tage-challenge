@@ -272,7 +272,7 @@ function bindMain() {
     const a = e.target.closest("[data-act]");
     if (a && a.dataset.act === "toggle") return toggleToday();
     const x = e.target.closest("[data-ex]");
-    if (x) return setEx(x.dataset.ex);
+    if (x) { x.blur(); return setEx(x.dataset.ex); }
     const c = e.target.closest("[data-day]");
     if (c) return cycle(Number(c.dataset.day));
   });
