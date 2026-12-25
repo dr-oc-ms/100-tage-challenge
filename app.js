@@ -33,7 +33,10 @@ function todayParts() {
     return { y, m, d };
   }
   const n = new Date();
-  return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() };
+  const real = { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() };
+  // Demo vor dem echten Start: so tun, als wäre schon der 12. Januar
+  if (DEMO && utc(real.y, real.m, real.d) < utc(2027, 1, 1)) return { y: 2027, m: 1, d: 12 };
+  return real;
 }
 const startParts = START.split("-").map(Number);
 function dayNumber() {
@@ -356,6 +359,12 @@ async function logout() {
 }
 
 /* ---------- Start ---------- */
+function seedDemoStart() {
+  const done = {};
+  for (let d = 1; d <= 11; d++) done[d] = [4, 5, 9].includes(d) ? "W" : "B";
+  state = { done, jk: {}, ex: "B", updatedAt: Date.now() };
+  saveCache();
+}
 function seedDemo() {
   const wall = [4, 5, 11, 12, 13, 19, 20, 22];
   const done = {};
@@ -372,9 +381,12 @@ async function start() {
   initTheme();
   bindMain();
   if (DEMO) {
-    user = { uid: "demo", email: "demo (ohne Speichern in der Cloud)" };
-    if (params.has("seed")) seedDemo(); else loadCache();
-    setSync("Demo-Modus");
+    user = { uid: "demo", email: "" };
+    if (params.has("seed")) seedDemo();
+    else if (!loadCache() || !state.updatedAt) seedDemoStart();
+    $("#demo-banner").hidden = false;
+    $("#logout").hidden = true;
+    setSync("Demo: nur in diesem Browser gespeichert");
     enterApp();
     return;
   }

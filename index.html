@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -47,12 +47,14 @@
       <button id="login-btn" class="btn-primary" type="submit">Anmelden</button>
       <button id="reset-btn" class="link" type="button">Passwort vergessen?</button>
       <span class="note">Noch keinen Zugang? Frag den Admin.</span>
+      <a class="link" href="?demo=1">Demo ausprobieren</a>
     </div>
   </form>
 </main>
 
 <!-- Hauptansicht -->
 <main id="main" class="view" hidden>
+  <div id="demo-banner" class="demo-banner" hidden><strong>Demo zum Ausprobieren.</strong> Alles bleibt nur in deinem Browser, nichts wird gespeichert oder weitergegeben. Mit „Alles zurücksetzen“ ganz unten fängst du leer an.</div>
   <div class="head">
     <h1>100-Tage-Challenge</h1>
     <button class="switch" data-theme-toggle role="switch" aria-label="Dunkles Design" aria-checked="false">
@@ -155,6 +157,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
