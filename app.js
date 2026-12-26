@@ -225,8 +225,8 @@ function render() {
     html = `<div class="well"><button class="knob is-done" type="button" data-act="toggle" aria-label="Heute erledigt: ${NAMES[ex]}, tippen zum Zurücknehmen">${svgCheck.replace(/%s/g, "60")}<span class="big">Geschafft</span><span class="small">${NAMES[ex]}</span></button></div>
             <span class="after">Stark. Morgen geht es weiter.</span>`;
   } else {
-    html = `<div class="well"><button class="knob" type="button" data-act="toggle" aria-label="Heute abhaken: 100 ${NAMES[ex]}"><span class="big">100</span><span class="small">${NAMES[ex].toUpperCase()}</span></button></div>
-            <button class="cta" type="button" data-act="toggle">${svgCheck.replace(/%s/g, "20")}${NAMES[ex]} erledigt</button>`;
+    html = `<div class="well"><button class="knob" type="button" data-act="toggle" aria-label="Heute ist Tag ${t} von ${TOTAL}. Abhaken: 100 ${NAMES[ex]}"><span class="big">${t}</span><span class="small">TAG</span></button></div>
+            <button class="cta" type="button" data-act="toggle">${svgCheck.replace(/%s/g, "20")}100 ${NAMES[ex]} erledigt</button>`;
   }
   stage.innerHTML = html;
 
@@ -358,6 +358,18 @@ async function logout() {
   if (DEMO) location.reload();
 }
 
+/* ---------- Zusammenfassung oben festhalten ---------- */
+function bindSticky() {
+  const el = $("#sticky-sum");
+  let tick = false;
+  const check = () => {
+    tick = false;
+    el.classList.toggle("is-stuck", el.getBoundingClientRect().top <= 0.5);
+  };
+  window.addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(check); } }, { passive: true });
+  window.addEventListener("resize", check);
+}
+
 /* ---------- Start ---------- */
 function seedDemoStart() {
   const done = {};
@@ -380,6 +392,7 @@ function enterApp() {
 async function start() {
   initTheme();
   bindMain();
+  bindSticky();
   if (DEMO) {
     user = { uid: "demo", email: "" };
     if (params.has("seed")) seedDemo();

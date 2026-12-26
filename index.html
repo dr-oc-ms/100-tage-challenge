@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -88,13 +88,14 @@
     <span class="hint">Einmalig: 3 Joker für alle 100 Tage. Eingesetzte Joker werden nicht wieder frei. Den ausgesetzten Tag holst du später nach.</span>
   </div>
 
+  <div class="sticky-sum" id="sticky-sum">
   <div class="section" style="gap:12px">
     <div class="progress-label"><span>Fortschritt</span><b id="progress-text"></b></div>
     <div class="bar"><div><i id="bar-b" style="background:var(--accent)"></i><i id="bar-w" style="background:var(--accent2)"></i></div></div>
   </div>
 
   <div class="stats">
-    <div class="card stat"><span class="k">SERIE</span><span class="v"><span id="st-streak">0</span> <small>Tage</small></span></div>
+    <div class="card stat"><span class="k">TAG</span><span class="v"><span id="st-streak">0</span></span></div>
     <div class="card stat"><span class="k">BURPEES</span><span class="v"><span id="st-nb">0</span> <small>Tage</small></span><span class="reps"><span id="st-rb">0</span> Reps</span></div>
     <div class="card stat"><span class="k">WALLBALLS</span><span class="v"><span id="st-nw">0</span> <small>Tage</small></span><span class="reps"><span id="st-rw">0</span> Reps</span></div>
   </div>
@@ -112,6 +113,7 @@
 
   <div class="grid wk" aria-hidden="true">
     <span class="wd">Mo</span><span class="wd">Di</span><span class="wd">Mi</span><span class="wd">Do</span><span class="wd">Fr</span><span class="wd">Sa</span><span class="wd">So</span>
+  </div>
   </div>
   <div class="grid" id="grid" style="margin-top:-12px"></div>
 
@@ -157,6 +159,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
