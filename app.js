@@ -225,7 +225,7 @@ function render() {
     html = `<div class="well"><button class="knob is-done" type="button" data-act="toggle" aria-label="Heute erledigt: ${NAMES[ex]}, tippen zum Zurücknehmen">${svgCheck.replace(/%s/g, "60")}<span class="big">Geschafft</span><span class="small">${NAMES[ex]}</span></button></div>
             <span class="after">Stark. Morgen geht es weiter.</span>`;
   } else {
-    html = `<div class="well"><button class="knob" type="button" data-act="toggle" aria-label="Heute ist Tag ${t} von ${TOTAL}. Abhaken: 100 ${NAMES[ex]}"><span class="big">${t}</span><span class="small">TAG</span></button></div>
+    html = `<div class="well"><button class="knob" type="button" data-act="toggle" aria-label="Heute ist Tag ${t} von ${TOTAL}. Abhaken: 100 ${NAMES[ex]}"><span class="small">TAG</span><span class="big">${t}</span></button></div>
             <button class="cta" type="button" data-act="toggle">${svgCheck.replace(/%s/g, "20")}100 ${NAMES[ex]} erledigt</button>`;
   }
   stage.innerHTML = html;
