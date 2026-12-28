@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -67,14 +67,6 @@
 
   <div class="dateline"><p id="dateline"></p><span id="daypill" class="pill"></span></div>
 
-  <div class="section" id="ex-section">
-    <span class="eyebrow">ÜBUNG HEUTE</span>
-    <div class="segmented" role="group" aria-label="Übung heute">
-      <button type="button" data-ex="B" aria-pressed="true">Burpees</button>
-      <button type="button" data-ex="W" aria-pressed="false">Wallballs</button>
-    </div>
-  </div>
-
   <div class="stage" id="stage"></div>
 
   <div class="section">
@@ -91,20 +83,19 @@
   <div class="sticky-sum" id="sticky-sum">
   <div class="section" style="gap:12px">
     <div class="progress-label"><span>Fortschritt</span><b id="progress-text"></b></div>
-    <div class="bar"><div><i id="bar-b" style="background:var(--accent)"></i><i id="bar-w" style="background:var(--accent2)"></i></div></div>
+    <div class="bar"><div><i id="bar-b" style="background:var(--accent)"></i></div></div>
   </div>
 
   <div class="stats">
     <div class="card stat"><span class="k">TAG</span><span class="v"><span id="st-streak">0</span></span></div>
-    <div class="card stat"><span class="k">BURPEES</span><span class="v"><span id="st-nb">0</span> <small>Tage</small></span><span class="reps"><span id="st-rb">0</span> Reps</span></div>
-    <div class="card stat"><span class="k">WALLBALLS</span><span class="v"><span id="st-nw">0</span> <small>Tage</small></span><span class="reps"><span id="st-rw">0</span> Reps</span></div>
+    <div class="card stat"><span class="k">ERLEDIGT</span><span class="v"><span id="st-nb">0</span> <small>Tage</small></span></div>
+    <div class="card stat"><span class="k">REPS</span><span class="v"><span id="st-rb">0</span></span></div>
   </div>
 
   <div class="section" style="gap:12px">
     <h2 style="font-size:20px">Alle Tage</h2>
     <div class="legend">
       <span><i class="sq-b"></i>Burpees</span>
-      <span><i class="sq-w"></i>Wallballs</span>
       <span><i class="sq-j"></i>Joker</span>
       <span><i class="sq-t"></i>Heute</span>
       <span><i class="sq-o"></i>Offen</span>
@@ -116,6 +107,11 @@
   </div>
   </div>
   <div class="grid" id="grid" style="margin-top:-12px"></div>
+
+  <div class="section" id="log-section" style="gap:12px" hidden>
+    <h2 style="font-size:20px">Mein Training</h2>
+    <div class="log" id="log"></div>
+  </div>
 
   <div class="foot">
     <span class="sync" id="sync"></span>
@@ -130,7 +126,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="reset-title">
     <div id="reset-step1" class="step">
       <h2 id="reset-title">Alles zurücksetzen?</h2>
-      <p>Alle abgehakten Tage, deine Joker und die Übungswahl werden gelöscht, auch in der Cloud und auf allen Geräten. Die Challenge beginnt wieder bei null. Das kann nicht rückgängig gemacht werden.</p>
+      <p>Alle abgehakten Tage, deine Joker und deine Trainingsnotizen werden gelöscht, auch in der Cloud und auf allen Geräten. Die Challenge beginnt wieder bei null. Das kann nicht rückgängig gemacht werden.</p>
       <div class="btns">
         <button id="reset-cancel1" class="btn-soft" type="button">Abbrechen</button>
         <button id="reset-next" class="go warn" type="button">Weiter</button>
@@ -159,6 +155,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>

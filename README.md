@@ -1,6 +1,6 @@
 # 100 Tage Challenge
 
-Web-App: 100 Tage lang jeden Tag 100 Wiederholungen, Burpees oder Wallballs.
+Web-App: 100 Tage lang jeden Tag 100 Wiederholungen, Burpees (und Variationen).
 Start am 1. Januar 2027, 3 Joker, Anmeldung per E-Mail und Passwort (Firebase), Daten in Firestore.
 
 - Hosting: GitHub Pages

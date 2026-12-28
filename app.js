@@ -10,14 +10,17 @@ const DEMO = params.has("demo");
 const START = "2027-01-01";           // Tag 1
 const TOTAL = 100;
 const JOKERS = 3;
-const NAMES = { B: "Burpees", W: "Wallballs" };
+const NAMES = { B: "Burpees" };
+/* Nur noch eine Übung: ältere Einträge ("W") zählen als erledigter Tag */
+const cleanNotes = (m) => { const o = {}; for (const k in m || {}) if (typeof m[k] === "string" && m[k].trim()) o[k] = m[k].slice(0, 80); return o; };
+const norm = (m) => { const o = {}; for (const k in m || {}) o[k] = m[k] === "open" ? "open" : "B"; return o; };
 const FB = "https://www.gstatic.com/firebasejs/11.0.2/";
 
 const $ = (s, r = document) => r.querySelector(s);
 const root = document.documentElement;
 
 /* ---------- Zustand ---------- */
-let state = { done: {}, jk: {}, ex: "B", updatedAt: 0 };
+let state = { done: {}, jk: {}, ex: "B", notes: {}, updatedAt: 0 };
 let user = null;
 let fb = null;            // { auth, db, api... } – nur wenn nicht Demo
 let saveTimer = null;
@@ -73,7 +76,7 @@ function loadCache() {
     const raw = localStorage.getItem(cacheKey());
     if (raw) {
       const s = JSON.parse(raw);
-      state = { done: s.done || {}, jk: s.jk || {}, ex: s.ex === "W" ? "W" : "B", updatedAt: s.updatedAt || 0 };
+      state = { done: norm(s.done), jk: norm(s.jk), ex: "B", notes: cleanNotes(s.notes), updatedAt: s.updatedAt || 0 };
       return true;
     }
   } catch (e) {}
@@ -84,10 +87,10 @@ function saveCache() {
 }
 function setSync(t) { syncText = t; const el = $("#sync"); if (el) el.textContent = t; }
 
-function changed() {
+function changed(noRender) {
   state.updatedAt = Date.now();
   saveCache();
-  render();
+  if (!noRender) render();
   if (DEMO) return;
   dirty = true;
   setSync("Speichere …");
@@ -99,7 +102,7 @@ async function pushRemote() {
   try {
     const { doc, setDoc } = fb.fs;
     await setDoc(doc(fb.db, "users", user.uid, "challenge", "state"), {
-      start: START, done: state.done, jk: state.jk, ex: state.ex, updatedAt: state.updatedAt,
+      start: START, done: state.done, jk: state.jk, ex: state.ex, notes: state.notes, updatedAt: state.updatedAt,
     });
     dirty = false;
     setSync("Gespeichert ✓");
@@ -116,7 +119,7 @@ async function pullRemote() {
     if (snap.exists()) {
       const r = snap.data();
       if ((r.updatedAt || 0) > (state.updatedAt || 0)) {
-        state = { done: r.done || {}, jk: r.jk || {}, ex: r.ex === "W" ? "W" : "B", updatedAt: r.updatedAt || 0 };
+        state = { done: norm(r.done), jk: norm(r.jk), ex: "B", notes: cleanNotes(r.notes), updatedAt: r.updatedAt || 0 };
         saveCache();
         render();
       } else if ((r.updatedAt || 0) < (state.updatedAt || 0)) {
@@ -142,20 +145,14 @@ function toggleToday() {
   if (state.done[t]) delete state.done[t]; else state.done[t] = state.ex;
   changed();
 }
-function setEx(e) {
-  const t = todayN();
-  state.ex = e;
-  if (state.done[t]) state.done[t] = e;
-  changed();
-}
 function cycle(d) {
   if (d < 1 || d > TOTAL || d > todayN()) return;
   if (state.jk[d]) {
     const c = state.jk[d];
-    state.jk[d] = c === "open" ? "B" : c === "B" ? "W" : "open";
+    state.jk[d] = c === "open" ? "B" : "open";
   } else {
     const c = state.done[d];
-    if (!c) state.done[d] = "B"; else if (c === "B") state.done[d] = "W"; else delete state.done[d];
+    if (!c) state.done[d] = "B"; else delete state.done[d];
   }
   changed();
 }
@@ -172,6 +169,30 @@ const svgCheck = '<svg width="%s" height="%s" viewBox="0 0 24 24" aria-hidden="t
 const svgDia = '<svg class="dia" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l10 11-10 11L2 12z"/></svg>';
 const nf = (n) => n.toLocaleString("de-DE");
 
+/* ---------- Trainingsnotizen (Variation pro Tag) ---------- */
+function renderLog(n) {
+  $("#log-section").hidden = n < 1;
+  const box = $("#log");
+  if (box.children.length !== n) {
+    box.textContent = "";
+    for (let d = 1; d <= n; d++) {
+      const row = document.createElement("label");
+      row.className = "log-row";
+      const lab = document.createElement("span");
+      lab.className = "log-d"; lab.textContent = "Tag " + d;
+      const inp = document.createElement("input");
+      inp.className = "log-in"; inp.type = "text"; inp.maxLength = 80; inp.dataset.note = d;
+      inp.placeholder = "Variation"; inp.setAttribute("enterkeyhint", "done"); inp.autocomplete = "off";
+      inp.setAttribute("aria-label", "Variation an Tag " + d);
+      row.append(lab, inp);
+      box.append(row);
+    }
+  }
+  box.querySelectorAll("input").forEach((i) => {
+    if (document.activeElement !== i) i.value = state.notes[i.dataset.note] || "";
+  });
+}
+
 function render() {
   const t = todayN();
   const { done, jk } = state;
@@ -184,16 +205,12 @@ function render() {
   $("#dateline").textContent = new Date(utc(tp.y, tp.m, tp.d)).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   $("#daypill").textContent = !started ? "Noch " + (1 - t) + (1 - t === 1 ? " Tag" : " Tage") : finished ? "Challenge beendet" : "Tag " + t + " von " + TOTAL;
 
-  /* Übungswahl */
-  $("#ex-section").hidden = !started || finished;
-  document.querySelectorAll("[data-ex]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ex === ex)));
-
   /* Zahlen */
-  let nB = 0, nW = 0;
+  let nB = 0;
   for (let d = 1; d <= TOTAL; d++) {
     const j = jk[d];
     const c = done[d] || (j && j !== "open" ? j : null);
-    if (c === "B") nB++; else if (c === "W") nW++;
+    if (c) nB++;
   }
   let streak = 0;
   if (started) {
@@ -201,12 +218,11 @@ function render() {
     if (!(done[k] || jk[k]) && !finished) k--;
     while (k >= 1 && (done[k] || jk[k])) { streak++; k--; }
   }
-  $("#progress-text").textContent = nB + nW + " von " + TOTAL + " Tagen";
+  $("#progress-text").textContent = nB + " von " + TOTAL + " Tagen";
   $("#bar-b").style.width = nB + "%";
-  $("#bar-w").style.width = nW + "%";
   $("#st-streak").textContent = streak;
-  $("#st-nb").textContent = nB; $("#st-nw").textContent = nW;
-  $("#st-rb").textContent = nf(nB * 100); $("#st-rw").textContent = nf(nW * 100);
+  $("#st-nb").textContent = nB;
+  $("#st-rb").textContent = nf(nB * 100);
 
   /* Großer Knopf */
   const todayDone = !!done[t], todayJoker = !!jk[t];
@@ -216,7 +232,7 @@ function render() {
     html = `<div class="well"><div class="knob is-static is-wait" role="img" aria-label="Start in ${1 - t} Tagen"><span class="big">${1 - t}</span><span class="small">${1 - t === 1 ? "TAG" : "TAGE"}</span></div></div>
             <span class="after">Los geht’s am 1. Januar.</span>`;
   } else if (finished) {
-    html = `<div class="well"><div class="knob is-static is-wait" role="img" aria-label="${nB + nW} von 100 Tagen"><span class="big">${nB + nW}</span><span class="small">VON ${TOTAL} TAGEN</span></div></div>
+    html = `<div class="well"><div class="knob is-static is-wait" role="img" aria-label="${nB} von 100 Tagen"><span class="big">${nB}</span><span class="small">VON ${TOTAL} TAGEN</span></div></div>
             <span class="after">Die 100 Tage sind vorbei. Danke fürs Durchhalten!</span>`;
   } else if (todayJoker) {
     html = `<div class="well"><div class="knob is-joker" role="img" aria-label="Heute Joker-Tag"><svg width="52" height="52" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 10-9 10-9-10z"/></svg><span class="big">Joker</span><span class="small">Heute ausgesetzt</span></div></div>
@@ -253,12 +269,13 @@ function render() {
     if (future) { g += `<div class="cell future" aria-label="${lab}">${d}</div>`; continue; }
     let cls = "cell";
     if (open) cls += " joker-open";
-    else if (c) cls += c === "B" ? " done-b" : " done-w";
+    else if (c) cls += " done-b";
     else if (!isToday) cls += " missed";
     if (isToday) cls += " is-today";
     g += `<button class="${cls}" type="button" data-day="${d}" aria-label="${lab}">${d}${j ? svgDia : ""}</button>`;
   }
   $("#grid").innerHTML = g;
+  renderLog(started ? Math.min(t, TOTAL) : 0);
   if (syncText) $("#sync").textContent = syncText;
 }
 
@@ -275,7 +292,7 @@ function closeReset() { $("#reset").hidden = true; }
 const resetWordOk = () => /^(l(ö|oe)schen)$/i.test($("#reset-word").value.trim());
 function doReset() {
   if (!resetWordOk()) return;
-  state = { done: {}, jk: {}, ex: "B", updatedAt: Date.now() };
+  state = { done: {}, jk: {}, ex: "B", notes: {}, updatedAt: Date.now() };
   closeReset();
   changed();
 }
@@ -289,11 +306,17 @@ function askJoker() {
 
 /* ---------- Ereignisse ---------- */
 function bindMain() {
+  $("#log").addEventListener("input", (e) => {
+    const i = e.target.closest("[data-note]");
+    if (!i) return;
+    const v = i.value.slice(0, 80);
+    if (v.trim()) state.notes[i.dataset.note] = v; else delete state.notes[i.dataset.note];
+    changed(true);
+  });
+  $("#log").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
   $("#main").addEventListener("click", (e) => {
     const a = e.target.closest("[data-act]");
     if (a && a.dataset.act === "toggle") return toggleToday();
-    const x = e.target.closest("[data-ex]");
-    if (x) { x.blur(); return setEx(x.dataset.ex); }
     const c = e.target.closest("[data-day]");
     if (c) return cycle(Number(c.dataset.day));
   });
@@ -373,15 +396,14 @@ function bindSticky() {
 /* ---------- Start ---------- */
 function seedDemoStart() {
   const done = {};
-  for (let d = 1; d <= 11; d++) done[d] = [4, 5, 9].includes(d) ? "W" : "B";
-  state = { done, jk: {}, ex: "B", updatedAt: Date.now() };
+  for (let d = 1; d <= 11; d++) done[d] = "B";
+  state = { done, jk: {}, ex: "B", notes: {}, updatedAt: Date.now() };
   saveCache();
 }
 function seedDemo() {
-  const wall = [4, 5, 11, 12, 13, 19, 20, 22];
   const done = {};
-  for (let d = 1; d < 25; d++) if (d !== 9 && d !== 17) done[d] = wall.includes(d) ? "W" : "B";
-  state = { done, jk: { 9: "B", 17: "open" }, ex: "B", updatedAt: 1 };
+  for (let d = 1; d < 25; d++) if (d !== 9 && d !== 17) done[d] = "B";
+  state = { done, jk: { 9: "B", 17: "open" }, ex: "B", notes: { 1: "Klassisch", 2: "Mit Liegestütz", 3: "Klassisch" }, updatedAt: 1 };
 }
 function enterApp() {
   show("main");
@@ -425,7 +447,7 @@ async function start() {
       pullRemote();
     } else {
       user = null;
-      state = { done: {}, jk: {}, ex: "B", updatedAt: 0 };
+      state = { done: {}, jk: {}, ex: "B", notes: {}, updatedAt: 0 };
       show("login");
     }
   });
