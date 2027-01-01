@@ -221,7 +221,10 @@ function render() {
   $("#progress-text").textContent = nB + " von " + TOTAL + " Tagen";
   $("#bar-b").style.width = nB + "%";
   $("#st-streak").textContent = streak;
-  $("#st-nb").textContent = nB;
+  /* Verbleibende Kalendertage: heute zählt mit, bis der Tag abgehakt oder per Joker ausgesetzt ist */
+  const daysLeft = !started ? TOTAL : finished ? 0 : TOTAL - t + (done[t] || jk[t] ? 0 : 1);
+  $("#st-left").textContent = daysLeft;
+  $("#st-left-unit").textContent = daysLeft === 1 ? "Tag" : "Tage";
   $("#st-rb").textContent = nf(nB * 100);
 
   /* Großer Knopf */
